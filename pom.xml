@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <prerequisites>
+        <maven>3.9.16</maven>
+    </prerequisites>
+
+    <groupId>ch.allgeier.demo</groupId>
+    <artifactId>allgeier-maven-jmeter</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <name>allgeier-maven-jmeter</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <jmeter.maven.version>3.8.0</jmeter.maven.version>
+        <!-- Lastkurve: überschreibbar per -Dthreads=5 -Drampup=10 -Dloops=3 -->
+        <threads>3</threads>
+        <rampup>10</rampup>
+        <loops>3</loops>
+    </properties>
+
+    <build>
+        <plugins>
+
+            <!-- Report-Verzeichnis vor jedem Lauf leeren (JMeter verweigert nicht-leere Verzeichnisse) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-clean-plugin</artifactId>
+                <version>3.4.1</version>
+                <executions>
+                    <execution>
+                        <id>clean-jmeter-reports</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>clean</goal>
+                        </goals>
+                        <configuration>
+                            <excludeDefaultDirectories>true</excludeDefaultDirectories>
+                            <filesets>
+                                <fileset>
+                                    <directory>${project.build.directory}/jmeter/reports</directory>
+                                </fileset>
+                            </filesets>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>com.lazerycode.jmeter</groupId>
+                <artifactId>jmeter-maven-plugin</artifactId>
+                <version>${jmeter.maven.version}</version>
+                <executions>
+                    <!-- JMeter-Umgebung konfigurieren -->
+                    <execution>
+                        <id>configuration</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>configure</goal>
+                        </goals>
+                    </execution>
+                    <!-- Testplan ausführen -->
+                    <execution>
+                        <id>jmeter-tests</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>jmeter</goal>
+                        </goals>
+                    </execution>
+                    <!-- HTML Dashboard Report erzeugen -->
+                    <execution>
+                        <id>jmeter-check-results</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>results</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <!-- Konfiguierbare Lastkurve als JMeter-Properties übergeben -->
+                    <propertiesUser>
+                        <threads>${threads}</threads>
+                        <rampup>${rampup}</rampup>
+                        <loops>${loops}</loops>
+                    </propertiesUser>
+                    <!-- Ergebnisdatei -->
+                    <testResultsTimestamp>false</testResultsTimestamp>
+                    <!-- HTML Dashboard Report aktivieren -->
+                    <generateReports>true</generateReports>
+                    <!-- Bei fehlgeschlagenen Assertions Build nicht abbrechen -->
+                    <ignoreResultFailures>false</ignoreResultFailures>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
